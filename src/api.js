@@ -14,7 +14,7 @@ async function api(request,env,u){
  const admin=await equal(token(request),env.TC_MUSIC_ADMIN_TOKEN);
  if(u.pathname==='/api/upload'&&request.method==='POST'){
   const account=await identity(request,env);if(account.error)return account.error;
-  const quota=await db.prepare("SELECT COUNT(*) AS count FROM tracks WHERE uploader_id=? AND created_at>=datetime('now','-1 day')").bind(account.user.id).first();if(quota.count>=5)return json({error:'Daily submission limit reached (5).'},429);
+  const quota=await db.prepare("SELECT COUNT(*) AS count FROM tracks WHERE uploader_id=? AND status<>'upload_failed' AND created_at>=datetime('now','-1 day')").bind(account.user.id).first();if(quota.count>=5)return json({error:'Daily submission limit reached (5).'},429);
   const len=Number(request.headers.get('Content-Length'));if(!Number.isSafeInteger(len)||len<1||len>MAX+2*1024*1024)return json({error:'Invalid upload size'},413);
   const f=await request.formData(),audio=f.get('audio'),texture=f.get('texture'),title=String(f.get('title')||'').trim(),artist=String(f.get('artist')||'').trim(),description=String(f.get('description')||'').trim(),disc=f.get('disc')==='yes';
   if(!title||title.length>120||!artist||artist.length>120||description.length>2000||f.get('rights')!=='yes')return json({error:'Complete metadata and rights confirmation required'},400);
