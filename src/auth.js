@@ -6,7 +6,16 @@ export async function identity(request,env){
  if(!token)return {error:json({error:"Sign in with TC first."},401)};
 
  try{
- const response=await fetch(ACCOUNTS+"/oauth/userinfo",{headers:{Authorization:"Bearer "+token,Accept:"application/json"},redirect:"error",cf:{cacheTtl:0}});
+ const options={method:"GET",headers:{Authorization:"Bearer "+token,Accept:"application/json","Cache-Control":"no-store"},redirect:"manual"};
+ let endpoint=new URL("/oauth/userinfo",ACCOUNTS);
+ let response=await fetch(endpoint.href,options);
+ if(response.status>=300&&response.status<400){
+   const location=response.headers.get("Location");
+   const next=location?new URL(location,endpoint):null;
+   console.warn("TC OAuth userinfo redirect",{status:response.status,sameOrigin:next?.origin===endpoint.origin,path:next?.origin===endpoint.origin?next.pathname:undefined});
+   if(!next||next.origin!==endpoint.origin||!/^\/oauth\/userinfo\/?$/.test(next.pathname))return {error:json({error:"TC Accounts returned an unexpected identity redirect."},502)};
+   response=await fetch(next.href,options);
+ }
  console.log("TC OAuth userinfo response",{status:response.status});
  if(!response.ok)return {error:json({error:"TC sign-in could not be verified (HTTP "+response.status+")."},response.status>=500?503:401)};
  const data=await response.json(),id=Number(data.sub);
@@ -15,7 +24,7 @@ export async function identity(request,env){
  const username=data.preferred_username||data.username||data.name;
  if(typeof username!=="string"||!username.trim()){console.error("TC OAuth userinfo missing username");return {error:json({error:"TC Accounts did not provide a username."},502)};}
  return {user:{id,username}};
- }catch(e){console.error("TC OAuth userinfo failed",{type:e.name});return {error:json({error:"TC Accounts unavailable during identity verification."},503)};}
+ }catch(e){console.error("TC OAuth userinfo failed",{type:e.name,reason:String(e.message||"").split(token).join("[redacted]").replace(/Bearer\\s+\\S+/gi,"[redacted]").slice(0,240)});return {error:json({error:"TC Accounts unavailable during identity verification."},503)};}
 }
 export async function auth(request,env,u){
  if(u.pathname==="/api/auth/config"&&request.method==="GET")return env.TC_MUSIC_CLIENT_ID?json({client_id:env.TC_MUSIC_CLIENT_ID,redirect_uri:REDIRECT}):json({error:"TC Music sign-in is not configured."},503);
