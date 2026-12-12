@@ -1,16 +1,9 @@
 {
   "name": "tcmusic",
-  "main": "src/index.js",
+  "main": "src/tcser-entry.js",
   "compatibility_date": "2026-12-09",
   "vars": {
     "TC_MUSIC_CLIENT_ID": "tc_Ykg5nwGa4WGxk35XeiOW8VLbR6RKdt7B"
   },
-  "d1_databases": [
-    {
-      "binding": "MUSIC_DB",
-      "database_name": "tc-music",
-      "database_id": "1915eaec-fdc7-449d-aad1-161dce527e54"
-    }
-  ],
   "keep_vars": true
 }
