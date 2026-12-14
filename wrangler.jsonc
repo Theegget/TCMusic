@@ -8,8 +8,8 @@
   "d1_databases": [
     {
       "binding": "MUSIC_DB",
-      "database_name": "tc-music",
-      "database_id": "1915eaec-fdc7-449d-aad1-161dce527e54"
+      "database_name": "tc",
+      "database_id": "fd0e9d90-b443-4002-8378-f0d817fb415b"
     }
   ],
   "keep_vars": true
