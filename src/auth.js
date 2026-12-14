@@ -1,4 +1,4 @@
-const ACCOUNTS="https://accounts.theegget.com";
+const ACCOUNTS="https://accounts.theegget.net";
 const REDIRECT="https://music.theegget.com/oauth/callback";
 const json=(v,status=200)=>Response.json(v,{status,headers:{"Cache-Control":"no-store"}});
 export async function identity(request,env){
