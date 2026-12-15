@@ -1,5 +1,5 @@
 const ACCOUNTS="https://accounts.theegget.net";
-const REDIRECT="https://music.theegget.com/oauth/callback";
+const REDIRECT="https://music.theegget.net/oauth/callback";
 const json=(v,status=200)=>Response.json(v,{status,headers:{"Cache-Control":"no-store"}});
 export async function identity(request,env){
  const token=request.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
