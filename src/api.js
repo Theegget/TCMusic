@@ -1,5 +1,5 @@
 import {identity,auth} from './auth.js';
-const STORAGE='https://data.theegget.com/TC%20Music/';
+const STORAGE='https://data.theegget.net/TC%20Music/';
 const MAX=20*1024*1024;
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
 async function equal(a,b){if(!a||!b||b.length<32)return false;const enc=new TextEncoder();const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);const p=new Uint8Array(x),q=new Uint8Array(y);let diff=0;for(let i=0;i<p.length;i++)diff|=p[i]^q[i];return diff===0;}
