@@ -9,7 +9,7 @@ async function api(request,env,u){
  if(u.pathname.startsWith('/api/auth/'))return auth(request,env,u);
  if(!env.MUSIC_DB)return json({error:'Music database not configured'},503);
  const db=env.MUSIC_DB;
- if(u.pathname==='/api/tracks'&&request.method==='GET'){const {results}=await db.prepare("SELECT id,title,artist,description,audio_name,texture_name,disc FROM tracks WHERE status='approved' ORDER BY created_at DESC LIMIT 100").all();return json({tracks:results.map(t=>({...t,audio_url:STORAGE+'Audio/'+t.audio_name,texture_url:t.texture_name?STORAGE+'DiscTextures/'+t.texture_name:null}))});}
+ if(u.pathname==='/api/tracks'&&request.method==='GET'){const {results}=await db.prepare("SELECT id,title,artist,description,audio_name,texture_name,disc FROM tracks WHERE status='approved' AND visibility='public' ORDER BY created_at DESC LIMIT 100").all();return json({tracks:results.map(t=>({...t,audio_url:STORAGE+'Audio/'+t.audio_name,texture_url:t.texture_name?STORAGE+'DiscTextures/'+t.texture_name:null}))});}
  if(!env.TC_STORAGE_TOKEN||env.TC_STORAGE_TOKEN.length<32)return json({error:'Storage credentials not configured'},503);
  const admin=await equal(token(request),env.TC_MUSIC_ADMIN_TOKEN);
  if(u.pathname==='/api/upload'&&request.method==='POST'){
@@ -29,6 +29,8 @@ async function api(request,env,u){
  if(u.pathname==='/api/pending'&&request.method==='GET'){if(!admin)return json({error:'Staff authorization required'},401);const {results}=await db.prepare("SELECT * FROM tracks WHERE status IN ('pending','approving','upload_failed') ORDER BY created_at DESC LIMIT 100").all();return json({tracks:results});}
  const review=/^\/api\/review\/([0-9a-f-]{36})\/(audio|texture)$/.exec(u.pathname);
  if(review&&request.method==='GET'){if(!admin)return json({error:'Staff authorization required'},401);const t=await db.prepare("SELECT * FROM tracks WHERE id=? AND status IN ('pending','approving')").bind(review[1]).first();const name=t?.[review[2]==='audio'?'audio_name':'texture_name'];if(!name)return json({error:'Not found'},404);const r=await storage(env,'Pending',name,'GET');if(!r.ok)return json({error:'File unavailable'},502);return new Response(r.body,{headers:{'Content-Type':r.headers.get('Content-Type')||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
+ if(u.pathname==='/api/dash/tracks'&&request.method==='GET'){if(!admin)return json({error:'Staff authorization required'},401);const {results}=await db.prepare("SELECT id,title,artist,status,visibility FROM tracks ORDER BY created_at DESC LIMIT 100").all();return json({tracks:results});}
+ if(u.pathname==='/api/dash/visibility'&&request.method==='POST'){if(!admin)return json({error:'Staff authorization required'},401);const d=await request.json();if(typeof d.id!=='string'||!['public','private'].includes(d.visibility))return json({error:'Invalid visibility'},400);const result=await db.prepare("UPDATE tracks SET visibility=? WHERE id=?").bind(d.visibility,d.id).run();return json({ok:true,changes:result.meta.changes});}
  const match=/^\/api\/approve\/([0-9a-f-]{36})$/.exec(u.pathname);
  if(match&&request.method==='POST'){
   if(!admin)return json({error:'Staff authorization required'},401);
